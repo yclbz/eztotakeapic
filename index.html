@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>跟著框拍</title>
+<meta name="claude:search" content="給不會拍照的人用的手機構圖小幫手。依場景挑選 30 個拍照範例，點開後相機畫面會出現虛線人形框、地平線和手機高度提示，照著擺就能拍出好看的人像。也能把自己拍的照片做成模板，人物會自動變成虛線框。介面為奶茶粉色系的繁體中文 App 風格。">
+<meta name="description" content="給不會拍照的男友用的構圖小幫手：選一個範例，相機畫面上就會出現虛線人形框，照著擺位置就能拍出好看的照片。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="跟著框拍">
+<meta name="theme-color" content="#f6ece4">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6ece4,#2a2220);--card:light-dark(#fffaf6,#3a2f2c);--ink:light-dark(#4b3832,#f4e7df);
+--soft:light-dark(#8c726a,#c9b0a6);--rose:#d98c8c;--rose2:light-dark(#c06f6f,#eaa2a2);--tea:light-dark(#e9d6c6,#4a3c37);
+--mint:#7fd6b0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+
+/* ---------- home ---------- */
+#home{max-width:1100px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.hero{display:flex;align-items:flex-end;gap:12px;justify-content:space-between}
+.hero h1{margin:0;font-size:34px;line-height:1.1;letter-spacing:.02em}
+.hero p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.hero .logo{width:64px;height:64px;flex:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.hbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hbtn{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:22px;padding:9px 16px;min-height:44px;font-weight:600;font-size:15px;box-shadow:0 2px 8px rgba(120,80,60,.08)}
+.hbtn svg{width:20px;height:20px}
+.edt{position:absolute;top:8px;left:8px;height:34px;border-radius:17px;background:rgba(255,250,246,.88);color:#8d625a;font-size:13px;font-weight:600;padding:0 12px}
+.mkbody{flex:1;overflow:auto;min-height:0;padding-bottom:8px}
+.mkbody h3{font-size:16px;margin:18px 0 8px}
+.pickbtn{display:flex;justify-content:center;align-items:center;min-height:50px;border-radius:25px;background:var(--rose);color:#fff;font-weight:600;margin:10px 0;width:100%}
+.pickbtn.alt{background:var(--tea);color:var(--ink)}
+.mkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.mkgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}
+.mkcv{display:flex;justify-content:center;background:#1c1614;border-radius:14px;overflow:hidden;padding:6px}
+#mkCv{touch-action:none;display:block;border-radius:8px}
+#mkThumb{max-width:100%;max-height:46vh;border-radius:12px;display:block;margin:0 auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tool{min-height:44px;padding:0 14px;border-radius:22px;background:var(--tea);font-size:15px}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.tools .sz{flex:1 1 140px;white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.fm label{display:block;font-size:14px;color:var(--soft);margin:14px 0 5px}
+.fm input[type=text],.fm select{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--tea);background:var(--card);color:var(--ink);min-height:46px}
+.fm .row{display:flex;gap:10px;align-items:center}
+.fm .row input[type=checkbox]{width:24px;height:24px;accent-color:var(--rose);flex:none}
+input[type=range]{width:100%;accent-color:var(--rose);min-height:32px}
+.fm .tipin{margin-bottom:8px}
+#mkStat{margin:8px 0 0;font-size:14px}
+#big .bb{display:flex;gap:10px;align-items:center}
+#big .tool{background:rgba(255,255,255,.2);color:#fff}
+#shotsBtn{flex:none;background:var(--rose);color:#fff;border-radius:22px;padding:10px 16px;font-weight:600;font-size:15px;min-height:44px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 10px;margin:0 -16px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:2}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 16px;border-radius:20px;background:var(--tea);font-size:15px;min-height:42px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;margin-top:6px}
+.card{position:relative;background:var(--card);border-radius:20px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(120,80,60,.08)}
+.card .th{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:var(--tea)}
+.card .th svg{width:100%;height:auto;display:block}
+.card .meta{padding:10px 12px 12px}
+.card b{display:block;font-size:16px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--tea);color:var(--soft)}
+.tag.o{background:var(--rose);color:#fff}
+.fav{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,250,246,.85);display:grid;place-items:center}
+.fav svg{width:22px;height:22px}
+.empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:40px 10px}
+.help{margin-top:28px;background:var(--card);border-radius:20px;padding:16px 18px;font-size:15px}
+.help h2{font-size:18px;margin:0 0 6px}
+.help ol{margin:0;padding-left:1.3em}
+.help li{margin:4px 0}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+
+/* ---------- camera ---------- */
+#cam{position:fixed;inset:0;background:#000;color:#fff;display:grid;
+grid-template-rows:calc(env(safe-area-inset-top) + 52px) minmax(0,1fr) auto;z-index:10;touch-action:none}
+.top{display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) 10px 0;}
+.top .ttl{flex:1;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);flex:none}
+.ib svg{width:24px;height:24px}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:22px;padding:3px;flex:none}
+.seg button{padding:7px 11px;border-radius:18px;font-size:13px;min-height:38px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:#3a2a26;font-weight:600}
+#stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#box{position:relative;overflow:hidden;background:#111;border-radius:6px}
+#box video,#box canvas,#box svg.gd{position:absolute;inset:0;width:100%;height:100%}
+#box video{object-fit:cover}
+#box video.mir{transform:scaleX(-1)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#lvl{position:absolute;left:50%;top:50%;width:46%;height:0;pointer-events:none}
+#lvl i{position:absolute;left:0;right:0;top:-1px;border-top:2px solid rgba(255,255,255,.8);transform-origin:50% 50%}
+#lvl:before,#lvl:after{content:"";position:absolute;top:-1px;width:14%;border-top:2px solid rgba(255,255,255,.5)}
+#lvl:before{left:-18%}#lvl:after{right:-18%}
+#lvl.ok i{border-color:var(--mint)}#lvl.ok:before,#lvl.ok:after{border-color:var(--mint)}
+#pill{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(40,28,26,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:18px;padding:7px 14px;font-size:14px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;min-height:34px}
+#pill.ok{background:rgba(60,170,125,.9);font-weight:600}
+#rot{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(217,140,140,.94);border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:center}
+#rot svg{flex:none;width:30px;height:30px}
+#rot button{margin-left:auto;flex:none;background:rgba(255,255,255,.25);border-radius:14px;padding:6px 10px;font-size:13px}
+.bot{padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.tips{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.1);border-radius:16px;padding:8px 12px;margin-bottom:10px}
+.tips svg.ch{flex:none;width:44px;height:66px}
+.tips .camtxt{font-weight:600;color:#ffd9cf;font-size:14px}
+.tips ul{margin:2px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.45}
+.tips li:before{content:"♡ ";color:#f2a7a7}
+.ctrl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.ctrl .l{display:flex;gap:10px;align-items:center}
+.ctrl .r{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+#shoot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#f2a7a7;box-shadow:inset 0 0 0 3px #000}
+#shoot:active{transform:scale(.94)}
+#tray{width:52px;height:52px;border-radius:12px;background:#333 center/cover;border:2px solid #fff;position:relative;flex:none}
+#tray span{position:absolute;right:-8px;top:-8px;background:var(--rose);border-radius:11px;min-width:22px;height:22px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.lens{min-width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.14);font-size:14px;font-weight:600;padding:0 10px}
+#err{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:15px;line-height:1.6}
+@media (orientation:landscape){
+ #cam{grid-template-rows:calc(env(safe-area-inset-top) + 50px) minmax(0,1fr);grid-template-columns:minmax(0,1fr) calc(env(safe-area-inset-right) + 150px)}
+ .top{grid-column:1/-1;padding-left:calc(env(safe-area-inset-left) + 10px);padding-right:calc(env(safe-area-inset-right) + 10px)}
+ .bot{display:flex;flex-direction:column;justify-content:center;padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) 4px;min-height:0}
+ .tips{flex-direction:column;align-items:flex-start;gap:4px;padding:6px 8px;margin-bottom:8px;overflow:auto;min-height:0}
+ .tips svg.ch{display:none}
+ .tips ul{font-size:12px}
+ .ctrl{grid-template-columns:1fr;justify-items:center;gap:8px}
+ .ctrl .l,.ctrl .r{justify-content:center}
+ #stage{padding-left:env(safe-area-inset-left)}
+}
+
+/* ---------- review ---------- */
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+.sheet header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sheet header h2{flex:1;margin:0;font-size:20px}
+.sheet .ib{background:var(--tea)}
+.rgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start}
+.shot{position:relative;border-radius:14px;overflow:hidden;background:var(--tea)}
+.shot img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}
+.shot .ck{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:#c06f6f;font-weight:700}
+.shot.off img{opacity:.35}
+.shot.off .ck{color:transparent}
+.shot .sv{position:absolute;left:6px;bottom:6px;font-size:12px;background:rgba(60,170,125,.9);color:#fff;border-radius:8px;padding:1px 7px}
+.acts{display:flex;gap:10px;margin-top:12px}
+.acts button{flex:1;min-height:50px;border-radius:25px;font-weight:600;font-size:16px;background:var(--tea)}
+.acts button.pri{background:var(--rose);color:#fff}
+#big{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px);color:#fff}
+#big img{max-width:100%;max-height:80vh;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#big p{font-size:14px;opacity:.8}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);background:#3a2a26;color:#fff;padding:10px 18px;border-radius:20px;z-index:40;font-size:15px;max-width:90%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <div class="hero">
+    <div>
+      <h1>跟著框拍</h1>
+      <p>選一個範例，讓她站進虛線框，就會很好看。</p>
+    </div>
+    <button id="shotsBtn" hidden>照片 0</button>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" id="blankBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>空白拍攝</button>
+    <button class="hbtn" id="makeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 2.4"><circle cx="12" cy="6.5" r="3"/><path d="M7 21v-6a5 5 0 0 1 10 0v6"/></svg>建立我的模板</button>
+  </div>
+  <nav class="chips" id="chips" aria-label="場景分類"></nav>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <section class="help">
+    <h2>第一次使用</h2>
+    <ol>
+      <li>用 iPhone 的 Safari 打開這個網址。</li>
+      <li>點下方的「分享」按鈕，選「加入主畫面」，以後就跟 App 一樣從桌面打開。</li>
+      <li>點任何一個範例，允許「相機」和「動作與方向」，就可以開始拍。</li>
+      <li>拍完按左下角的照片，勾選喜歡的，再按「存到相簿」。</li>
+      <li>想把喜歡的照片變成範例：按「建立我的模板」，選一張照片，人會自動變成虛線框。</li>
+    </ol>
+    <p class="note">我的模板只存在這支手機裡。從主畫面打開的 App 跟 Safari 是分開存的，請一律在主畫面的 App 裡建立和使用。</p>
+    <p class="note">人體偵測完全在手機上運算，照片不會上傳到任何地方。第一次打開相機時會下載約 15MB 的偵測模型。</p>
+  </section>
+</main>
+
+<section id="cam" hidden aria-label="相機">
+  <div class="top">
+    <button class="ib" id="back" aria-label="回到範例"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl" id="ttl"></div>
+    <div class="seg" id="modes" role="group" aria-label="框的模式">
+      <button data-m="fixed">固定</button><button data-m="flip">翻轉</button><button data-m="free">自由</button>
+    </div>
+  </div>
+  <div id="stage">
+    <div id="box">
+      <video id="vid" playsinline muted autoplay></video>
+      <svg class="gd" id="demo" hidden></svg>
+      <svg class="gd" id="guides"></svg>
+      <canvas id="fig"></canvas>
+      <div id="lvl" hidden><i></i></div>
+      <div id="flash"></div>
+      <div id="pill" role="status">準備相機中…</div>
+      <div id="rot" hidden></div>
+      <div id="err" hidden></div>
+    </div>
+  </div>
+  <div class="bot">
+    <div class="tips" id="tips"></div>
+    <div class="ctrl">
+      <div class="l"><button id="tray" aria-label="看拍好的照片" hidden><span>0</span></button></div>
+      <button id="shoot" aria-label="拍照"></button>
+      <div class="r">
+        <button class="ib" id="flipBtn" aria-label="左右翻轉框" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7L3 12l5 5V7zM16 7l5 5-5 5V7z"/></svg></button>
+        <button class="ib" id="resetBtn" aria-label="框回到原位" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+        <button class="lens" id="lensBtn" hidden>1x</button>
+        <button class="ib" id="faceBtn" aria-label="切換前後鏡頭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13.5a3 3 0 0 0 5.6 1.4M15 12.5a3 3 0 0 0-5.6-1.4"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="review" class="sheet" hidden aria-label="拍好的照片">
+  <header>
+    <button class="ib" id="rvBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="rvTtl">拍好的照片</h2>
+  </header>
+  <p class="note" style="margin:0 0 10px">點照片放大，點右上角的勾勾取消選擇。</p>
+  <div class="rgrid" id="rgrid"></div>
+  <div class="acts">
+    <button id="delBtn">刪掉沒勾的</button>
+    <button id="saveBtn" class="pri">存到相簿</button>
+  </div>
+</section>
+
+<div id="big" hidden><img id="bigImg" alt="照片放大"><p>長按照片也可以直接「加入照片」</p><div class="bb"><button class="tool" id="bigMk">用這張做模板</button><button class="ib" id="bigX" aria-label="關閉" style="background:rgba(255,255,255,.2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+
+<section id="maker" class="sheet" hidden aria-label="建立我的模板">
+  <header>
+    <button class="ib" id="mkBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="mkTtl">建立我的模板</h2>
+  </header>
+  <div class="mkbody">
+    <div id="mkPick">
+      <p class="note" style="margin:0">選一張照片，裡面的人會自動變成虛線框，以後就能照著拍。</p>
+      <label class="pickbtn">從手機相簿選照片<input type="file" id="mkFile" accept="image/*" hidden></label>
+      <button class="pickbtn alt" id="mkGoBlank">先去空白拍攝</button>
+      <h3>這次在 App 裡拍的照片</h3>
+      <div class="mkgrid" id="mkShots"></div>
+    </div>
+    <div id="mkEdit" hidden>
+      <div class="mkcv" id="mkCvWrap"><canvas id="mkCv"></canvas></div>
+      <img id="mkThumb" alt="模板預覽" hidden>
+      <p id="mkStat" class="note" role="status"></p>
+      <div class="tools" id="mkTools">
+        <button class="tool" data-tool="paint" aria-pressed="true">塗抹補上</button>
+        <button class="tool" data-tool="erase" aria-pressed="false">擦掉</button>
+        <button class="tool" id="mkUndo">復原</button>
+        <button class="tool" id="mkAuto">重新偵測</button>
+        <button class="tool" id="mkRepick">換照片</button>
+        <label class="sz">筆刷<input type="range" id="mkSize" min="6" max="70" value="24"></label>
+      </div>
+      <form class="fm" id="mkForm">
+        <label for="mkName">模板名稱</label>
+        <input type="text" id="mkName" maxlength="20" required>
+        <label for="mkCat">放在哪個分類</label>
+        <select id="mkCat"></select>
+        <label for="mkH">手機高度</label>
+        <select id="mkH"></select>
+        <label>地平線／海平線</label>
+        <div class="row"><input type="checkbox" id="mkHzOn" aria-label="加上地平線"><input type="range" id="mkHz" min="2" max="98" value="50" aria-label="地平線位置" disabled></div>
+        <label>拍照提示口訣（最多三句）</label>
+        <input type="text" class="tipin" id="mkT1" maxlength="24" placeholder="例如：蹲低一點，腳不要切到">
+        <input type="text" class="tipin" id="mkT2" maxlength="24" placeholder="例如：招牌要整個拍進來">
+        <input type="text" class="tipin" id="mkT3" maxlength="24" placeholder="例如：等她笑的時候再按">
+      </form>
+    </div>
+  </div>
+  <div class="acts" id="mkActs" hidden>
+    <button id="mkDel" hidden>刪除模板</button>
+    <button id="mkSave" class="pri">存成模板</button>
+  </div>
+</section>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= 姿勢（單位：站姿身高約 100） ================= */
+const BASE={hd:[0,9,7.5],hr:[0,13.5,8.5,10],
+ to:[[-10,18],[10,18],[8.5,34],[10.5,50],[-10.5,50],[-8.5,34]],
+ li:[[5,0,13,0,19],[5.5,-9.5,20,-13,35,-14,49],[5.5,9.5,20,13,35,14,49],[7.5,-5,48,-5.5,73,-6,96],[7.5,5,48,5.5,73,6,96]],pr:[]};
+const mkp=o=>Object.assign({},BASE,o);
+const POSES={
+ stand:mkp({}),
+ side:mkp({hd:[2,9,7.5],hr:[1,13.5,8.5,10],to:[[-8,18],[9,18],[7,34],[8.5,50],[-8.5,50],[-7,34]],
+  li:[[5,1,13,0.5,19],[5.5,-7.5,20,-13,12,-6,5],[5.5,8.5,20,11,35,10,49],[7.5,-4,48,0,73,3,96],[7.5,4,48,3,73,-2,96]]}),
+ walk:mkp({li:[[5,0,13,0,19],[5.5,-9.5,20,-11,35,-7,48],[5.5,9.5,20,15,34,19,46],[7.5,-5,48,-9,72,-13,96],[7.5,5,48,7,72,11,96]]}),
+ back:mkp({hd:[2.5,9,7.5],hr:[0.5,17,9.5,13]}),
+ follow:mkp({hd:[2.5,9,7.5],hr:[0.5,17,9.5,13],li:[[5,0,13,0,19],[5.5,-9.5,20,-13,35,-14,49],[5.5,9.5,20,19,31,28,40],[7.5,-5,48,-5.5,73,-6,96],[7.5,5,48,5.5,73,6,96]]}),
+ lean:mkp({li:[[5,0,13,0,19],[5.5,-9.5,20,-11,34,-6,45],[5.5,9.5,20,11,34,6,45],[7.5,-4,48,-5,73,-6,96],[7.5,5,48,13,68,6,87]]}),
+ armsup:mkp({hd:[0,22,7.5],hr:[0,26.5,8.5,10],to:[[-10,31],[10,31],[8.5,47],[10.5,63],[-10.5,63],[-8.5,47]],
+  li:[[5,0,26,0,32],[5.5,-9.5,33,-20,20,-28,7],[5.5,9.5,33,20,20,28,7],[7.5,-5,61,-5.5,86,-6,109],[7.5,5,61,5.5,86,6,109]]}),
+ sit:mkp({to:[[-8,18],[8,18],[6.5,34],[7.5,48],[-8.5,48],[-7.5,34]],
+  li:[[5,0,13,0,19],[5.5,-7.5,20,-6,34,4,43],[5.5,7.5,20,10,33,15,43],[7.5,-2,45,18,47,19,72],[7.5,3,45,23,45,27,70]]}),
+ knees:mkp({hd:[-2,9,7.5],hr:[-3,13.5,8.5,10],to:[[-9,18],[5,18],[5,33],[4,46],[-10,46],[-10,33]],
+  li:[[5,-2,13,-2,19],[8,-4,43,12,26,16,46],[8,0,43,15,28,21,46],[5,-7,20,4,31,13,27],[5,3,20,11,31,15,30]]}),
+ half:{hd:[0,16,13],hr:[0,23,15,18],to:[[-22,36],[22,36],[18,70],[19,104],[-19,104],[-18,70]],
+  li:[[9,0,26,0,35],[10,-21,38,-27,72,-27,104],[10,21,38,27,72,27,104]],pr:[]},
+ cup:{hd:[0,16,13],hr:[0,23,15,18],to:[[-22,36],[22,36],[18,70],[19,104],[-19,104],[-18,70]],
+  li:[[9,0,26,0,35],[10,-21,38,-27,72,-27,104],[10,21,38,28,70,10,58]],pr:[[3,44,13,17]]},
+ close:{hd:[0,32,22],hr:[0,42,26,30],to:[[-14,62],[14,62],[44,76],[52,104],[-52,104],[-44,76]],li:[[16,0,50,0,64]],pr:[]}
+};
+function pbox(P){let a=1e9,b=1e9,c=-1e9,d=-1e9;const add=(x,y,r=0)=>{a=Math.min(a,x-r);b=Math.min(b,y-r);c=Math.max(c,x+r);d=Math.max(d,y+r)};
+ add(P.hd[0],P.hd[1],P.hd[2]);add(P.hr[0]-P.hr[2],P.hr[1]-P.hr[3]);add(P.hr[0]+P.hr[2],P.hr[1]+P.hr[3]);
+ P.to.forEach(p=>add(p[0],p[1]));P.li.forEach(l=>{for(let i=1;i<l.length;i+=2)add(l[i],l[i+1],l[0]/2)});
+ P.pr.forEach(r=>{add(r[0],r[1]);add(r[0]+r[2],r[1]+r[3])});return {x0:a,y0:b,x1:c,y1:d}}
+/* 把姿勢放到畫面上：cx=中心x、bot=底部y、h=高度（像素） */
+function place(P,cx,bot,h,flip){const B=pbox(P),s=h/(B.y1-B.y0),mx=(B.x0+B.x1)/2,f=flip?-1:1;
+ const X=u=>cx+(u-mx)*s*f,Y=v=>bot-(B.y1-v)*s,S=[];
+ S.push({t:'e',x:X(P.hr[0]),y:Y(P.hr[1]),rx:P.hr[2]*s,ry:P.hr[3]*s});
+ S.push({t:'poly',pts:P.to.map(p=>[X(p[0]),Y(p[1])])});
+ P.li.forEach(l=>{const pts=[];for(let i=1;i<l.length;i+=2)pts.push([X(l[i]),Y(l[i+1])]);S.push({t:'line',pts,w:l[0]*s})});
+ S.push({t:'c',x:X(P.hd[0]),y:Y(P.hd[1]),r:P.hd[2]*s});
+ P.pr.forEach(r=>{const x1=X(r[0]),x2=X(r[0]+r[2]);S.push({t:'rect',x:Math.min(x1,x2),y:Y(r[1]),w:Math.abs(x2-x1),h:r[3]*s})});
+ const sh=Math.hypot(P.to[0][0]-P.to[1][0],P.to[0][1]-P.to[1][1])*s;
+ return {S,s,w:(B.x1-B.x0)*s,h,cx,bot,top:bot-h,sh}}
+function figSVG(S,col){return S.map(o=>o.t=='c'?`<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="${col}"/>`:
+ o.t=='e'?`<ellipse cx="${o.x}" cy="${o.y}" rx="${o.rx}" ry="${o.ry}" fill="${col}"/>`:
+ o.t=='poly'?`<polygon points="${o.pts.join(' ')}" fill="${col}" stroke="${col}" stroke-width="${o.pts.length?2:0}" stroke-linejoin="round"/>`:
+ o.t=='rect'?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="${o.w*.2}" fill="${col}"/>`:
+ `<polyline points="${o.pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${o.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+function figPaths(S){const out=[];S.forEach(o=>{let p;
+ if(o.t=='c'){p=new Path2D();p.arc(o.x,o.y,o.r,0,7);out.push(p)}
+ else if(o.t=='e'){p=new Path2D();p.ellipse(o.x,o.y,o.rx,o.ry,0,0,7);out.push(p)}
+ else if(o.t=='rect'){p=new Path2D();p.rect(o.x,o.y,o.w,o.h);out.push(p)}
+ else if(o.t=='poly'){p=new Path2D();o.pts.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath();out.push(p)}
+ else{const r=o.w/2;for(let i=0;i<o.pts.length-1;i++){const [ax,ay]=o.pts[i],[bx,by]=o.pts[i+1],L=Math.hypot(bx-ax,by-ay)||1,
+  nx=-(by-ay)/L,ny=(bx-ax)/L,an=Math.atan2(ny,nx);p=new Path2D();p.moveTo(ax+nx*r,ay+ny*r);p.lineTo(bx+nx*r,by+ny*r);
+  p.arc(bx,by,r,an,an-Math.PI,true);p.lineTo(ax-nx*r,ay-ny*r);p.arc(ax,ay,r,an-Math.PI,an-2*Math.PI,true);p.closePath();out.push(p)}}
+ });return out}
+
+/* ================= 範例 ================= */
+const CATS=[['all','全部'],['fav','收藏'],['mine','我的模板'],['street','街頭散步'],['nature','海邊・自然'],['cafe','咖啡廳・美食'],['spot','景點・建築'],['lines','樓梯・走廊'],['night','夜景・燈光'],['close','特寫・生活感']];
+const C=(lv,txt,tilt)=>({lv,txt,tilt});
+const T=[
+{id:'s1',cat:'street',name:'腳貼地・天留空',tech:['三分法','低角度'],o:'p',pose:'stand',x:.64,b:.92,h:.62,cam:C(.5,'蹲到她腰的高度','up'),scene:'street',
+ tips:['她的腳尖貼在框的最下面','頭頂上面要留空間，不要切到頭','鏡頭微微往上，腿會變長']},
+{id:'s2',cat:'street',name:'街道引導線・朝你走來',tech:['引導線','對稱'],o:'p',pose:'walk',x:.5,b:.9,h:.5,cam:C(.5,'蹲到她腰的高度','flat'),scene:'road',g:[{t:'vp',x:.5,y:.42}],
+ tips:['站在路正中間，對準路的盡頭','請她慢慢朝你走過來','她走路的時候多按幾張']},
+{id:'s3',cat:'street',name:'回眸背影',tech:['三分法','故事感'],o:'p',pose:'back',x:.36,b:.92,h:.6,cam:C(.6,'胸口到腰之間','flat'),scene:'street',
+ tips:['請她背對你往前走幾步','叫她名字，回頭那一瞬間按','她在左邊，右邊留給街景']},
+{id:'s4',cat:'street',name:'城市橫幅・人在右邊',tech:['三分法','留白'],o:'l',pose:'stand',x:.67,b:.92,h:.66,cam:C(.5,'蹲到她腰的高度','flat'),scene:'street',
+ tips:['手機橫著拿','她站在右邊那條直線上','左邊留給街景，空著沒關係']},
+{id:'s5',cat:'street',name:'牽著我走',tech:['第一人稱','故事感'],o:'p',pose:'follow',x:.47,b:.97,h:.7,cam:C(.75,'你的胸口高度','flat'),scene:'road',g:[{t:'vp',x:.5,y:.4},{t:'ell',x:.84,y:.9,rx:.13,ry:.07,label:'你的手'}],
+ tips:['讓她牽著你的手往前走','你的手可以入鏡在右下角','她回頭笑的時候按']},
+
+{id:'n1',cat:'nature',name:'海平線不切脖子',tech:['三分法','水平線'],o:'l',pose:'stand',x:.33,b:.92,h:.5,hz:.36,cam:C(.5,'蹲到她腰的高度','flat'),scene:'beach',
+ tips:['手機橫拿，一定要拿平','海平線對齊黃色那條線','海平線不能穿過她的脖子']},
+{id:'n2',cat:'nature',name:'張開雙臂・大天空',tech:['留白','低角度'],o:'p',pose:'armsup',x:.5,b:.93,h:.32,hz:.8,cam:C(.28,'蹲很低，膝蓋高度','up'),scene:'sky',
+ tips:['蹲低，讓天空佔畫面一大半','她小小的在下面就好','請她張開手、抬頭看天空']},
+{id:'n3',cat:'nature',name:'花草前景',tech:['前景','三分法'],o:'p',pose:'stand',x:.62,b:.92,h:.58,hz:.45,cam:C(.4,'蹲到她大腿高度','flat'),scene:'grass',g:[{t:'band',y:.84,label:'花草放這，糊糊的'}],
+ tips:['手機靠近花草，讓它們在下面糊糊的','點一下她的臉對焦','她站在右邊那條直線上']},
+{id:'n4',cat:'nature',name:'夕陽剪影',tech:['剪影','三分法'],o:'l',pose:'side',x:.64,b:.92,h:.64,hz:.72,cam:C(.5,'蹲到她腰的高度','flat'),scene:'sunset',
+ tips:['對著夕陽拍，太陽在她旁邊','點一下天空，畫面變暗才會有剪影','請她側身，輪廓最好看']},
+{id:'n5',cat:'nature',name:'坐在海邊・一樣高',tech:['平視','三分法'],o:'p',pose:'knees',x:.38,b:.86,h:.3,hz:.56,cam:C(.25,'你也蹲下，跟她一樣高','flat'),scene:'beach',
+ tips:['你也蹲下，跟她眼睛差不多高','海平線放在她頭頂上方','右邊留空給海']},
+
+{id:'c1',cat:'cafe',name:'拿飲料半身照',tech:['中央構圖','半身'],o:'p',pose:'cup',x:.5,b:1.03,h:.78,cam:C(.85,'跟她眼睛一樣高','flat'),scene:'cafe',
+ tips:['手機跟她眼睛一樣高','杯子拿在下巴附近','桌上雜物先移開']},
+{id:'c2',cat:'cafe',name:'窗邊側光',tech:['視線留白','側光'],o:'p',pose:'half',x:.64,b:1.03,h:.72,cam:C(.85,'跟她眼睛一樣高','flat'),scene:'window',
+ tips:['讓她坐窗邊，請她看窗外','她看的那一邊要多留空間','光從側面來最好看']},
+{id:'c3',cat:'cafe',name:'高腳椅長腿',tech:['低角度','全身'],o:'p',pose:'sit',x:.48,b:.93,h:.66,cam:C(.35,'蹲低到她膝蓋上面','up'),scene:'cafe',
+ tips:['請她把腿往前伸','你蹲低，腳一定要拍完整','頭頂留一點空間']},
+{id:'c4',cat:'cafe',name:'美食在前・她在後',tech:['前景','層次'],o:'p',pose:'half',x:.5,b:.74,h:.46,cam:C(.7,'坐著，手機在你胸口','down'),scene:'food',g:[{t:'ell',x:.5,y:.87,rx:.32,ry:.09,label:'食物放這'}],
+ tips:['食物放在下面、靠近鏡頭','她坐在對面，在畫面上半部','點她的臉對焦，食物會微微糊']},
+{id:'c5',cat:'cafe',name:'隔著玻璃・框中框',tech:['框中框'],o:'p',pose:'half',x:.5,b:.9,h:.5,cam:C(.8,'站著，你的胸口高度','flat'),scene:'glass',g:[{t:'rect',x:.2,y:.28,w:.6,h:.62,label:'窗框'}],
+ tips:['你站在店外，隔著玻璃拍','讓窗框把她框在中間','反光太多就靠近玻璃一點']},
+
+{id:'p1',cat:'spot',name:'建築對稱置中',tech:['對稱','中央構圖'],o:'p',pose:'stand',x:.5,b:.92,h:.3,cam:C(.5,'蹲到她腰的高度','flat'),scene:'building',g:[{t:'vline',x:.5}],
+ tips:['你站在建築的正中間','她、建築、中間那條線對成一直線','左右兩邊要一樣多']},
+{id:'p2',cat:'spot',name:'地標在旁邊',tech:['三分法','平衡'],o:'p',pose:'stand',x:.3,b:.93,h:.46,cam:C(.4,'蹲到她大腿高度','up'),scene:'landmark',g:[{t:'rect',x:.55,y:.08,w:.36,h:.7,label:'地標放這'}],
+ tips:['蹲低，讓地標整個拍進來','她站左邊，地標放右邊','她不要擋住地標']},
+{id:'p3',cat:'spot',name:'拱門框中框',tech:['框中框','對稱'],o:'p',pose:'stand',x:.5,b:.86,h:.38,cam:C(.5,'蹲到她腰的高度','flat'),scene:'arch',g:[{t:'arch',x:.5,y:.2,w:.56,h:.7}],
+ tips:['從門外往裡面拍','門框把她框在正中間','門框要拍完整，不要歪']},
+{id:'p4',cat:'spot',name:'仰角超長腿',tech:['低角度','透視'],o:'p',pose:'stand',x:.5,b:.97,h:.8,cam:C(.2,'手機放到膝蓋以下','up'),scene:'tall',
+ tips:['手機放低，鏡頭往上斜','她的腳尖要在最下面','可以按 0.5x，但她要站中間']},
+{id:'p5',cat:'spot',name:'遠遠的大場景',tech:['留白','比例'],o:'l',pose:'stand',x:.66,b:.86,h:.28,hz:.62,cam:C(.75,'站著，胸口高度','flat'),scene:'mountain',
+ tips:['退遠一點，讓風景當主角','她小小的站在右邊那條線','手機橫拿，拿平']},
+
+{id:'l1',cat:'lines',name:'樓梯坐姿',tech:['引導線','低角度'],o:'p',pose:'sit',x:.54,b:.8,h:.36,cam:C(.4,'站在樓梯下面蹲低','up'),scene:'stairs',
+ tips:['站在樓梯下面往上拍','讓扶手的線條往她延伸','她坐著，腳放在下一階']},
+{id:'l2',cat:'lines',name:'走廊盡頭',tech:['一點透視','對稱'],o:'p',pose:'stand',x:.5,b:.72,h:.26,cam:C(.5,'她腰的高度','flat'),scene:'corridor',g:[{t:'vp',x:.5,y:.58}],
+ tips:['對準走廊的正中間','她站在盡頭的光裡','四邊的線都往她集中']},
+{id:'l3',cat:'lines',name:'靠牆一腳彎',tech:['三分法','放鬆感'],o:'p',pose:'lean',x:.63,b:.92,h:.62,cam:C(.5,'她腰的高度','flat'),scene:'wall',
+ tips:['她靠著牆，一隻腳彎起來','你站在她斜前方','左邊留一點空間']},
+{id:'l4',cat:'lines',name:'從樓梯上往下拍',tech:['俯角','對角線'],o:'p',pose:'stand',x:.56,b:.9,h:.36,cam:C(1.1,'你站高一階，往下拍','down'),scene:'stairsdown',
+ tips:['你站高一點往下拍','請她抬頭看你，眼睛會變大','扶手的斜線延伸到她']},
+
+{id:'ni1',cat:'night',name:'夜景燈光半身',tech:['散景','三分法'],o:'p',pose:'half',x:.36,b:1.03,h:.7,cam:C(.85,'跟她眼睛一樣高','flat'),scene:'night',
+ tips:['她站在路燈或店家燈下面','背景燈光放在右邊','按完快門別動，等一秒']},
+{id:'ni2',cat:'night',name:'霓虹特寫',tech:['散景','特寫'],o:'p',pose:'close',x:.5,b:1.03,h:.72,cam:C(.85,'跟她眼睛一樣高','flat'),scene:'neon',g:[{t:'eye',y:.36}],
+ tips:['靠近她，背景燈光越遠越夢幻','她的臉要有光，找亮的地方','眼睛放在上面那條線']},
+{id:'ni3',cat:'night',name:'城市燈海全身',tech:['三分法','低角度'],o:'p',pose:'side',x:.34,b:.92,h:.56,cam:C(.5,'蹲到她腰的高度','up'),scene:'nightcity',
+ tips:['背景放亮亮的街景','拿穩手機，夜間模式不要晃','她站左邊，燈海放右邊']},
+
+{id:'k1',cat:'close',name:'臉部特寫',tech:['三分法','特寫'],o:'p',pose:'close',x:.5,b:1.03,h:.78,cam:C(.85,'跟她眼睛一樣高','flat'),scene:'plain',g:[{t:'eye',y:.36}],
+ tips:['眼睛放在上面那條線','可以切到一點頭頂，不要切下巴','走近一點拍，不要用變焦']},
+{id:'k2',cat:'close',name:'不看鏡頭・自然感',tech:['視線留白','生活感'],o:'p',pose:'side',x:.6,b:.96,h:.72,cam:C(.7,'你的胸口高度','flat'),scene:'plain2',
+ tips:['請她看旁邊、撥頭髮','抓她自然的那一下','多按幾張再挑']},
+{id:'k3',cat:'close',name:'側坐看遠方',tech:['視線留白','三分法'],o:'l',pose:'knees',x:.3,b:.88,h:.46,hz:.5,cam:C(.3,'你也蹲下，跟她一樣高','flat'),scene:'grass',
+ tips:['手機橫拿','她坐左邊，看向右邊','她看的方向留大片空間']}
+];
+
+/* ================= 範例插圖 ================= */
+function sceneSVG(t,W,H){
+ const R=(x,y,w,h,f,ex='')=>`<rect x="${x*W}" y="${y*H}" width="${w*W}" height="${h*H}" fill="${f}" ${ex}/>`,
+  P=(pts,f)=>`<polygon points="${pts.map(p=>p[0]*W+','+p[1]*H).join(' ')}" fill="${f}"/>`,
+  O=(x,y,r,f,op=1)=>`<circle cx="${x*W}" cy="${y*H}" r="${r*W}" fill="${f}" opacity="${op}"/>`,
+  L=(x1,y1,x2,y2,c,w=1.5,ex='')=>`<line x1="${x1*W}" y1="${y1*H}" x2="${x2*W}" y2="${y2*H}" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+ const hz=t.hz??.6,vp=(t.g||[]).find(g=>g.t=='vp')||{x:.5,y:.45};
+ switch(t.scene){
+ case 'street':return R(0,0,1,1,'#f4e1d8')+P([[0,0],[.3,.22],[.3,.64],[0,.76]],'#e1c2b4')+P([[1,0],[.7,.22],[.7,.64],[1,.76]],'#d8b4a5')+
+  [.2,.36,.5].map(y=>R(.04,y,.07,.07,'#f2e4dc')+R(.16,y+.02,.07,.07,'#f2e4dc')+R(.89,y,.07,.07,'#eddad0')+R(.77,y+.02,.07,.07,'#eddad0')).join('')+
+  P([[0,.76],[.3,.64],[.7,.64],[1,.76],[1,1],[0,1]],'#eadbcf');
+ case 'road':return R(0,0,1,1,'#f2e3da')+R(0,vp.y,1,1-vp.y,'#e3d3c4')+P([[.12,1],[vp.x-.02,vp.y],[vp.x+.02,vp.y],[.88,1]],'#d6c0af')+
+  L(vp.x,vp.y,.5,1,'#fff',2,'stroke-dasharray="6 6"')+O(.1,vp.y-.06,.1,'#c9d7b4')+O(.9,vp.y-.05,.1,'#c3d2ad')+O(.2,vp.y-.03,.06,'#d3dfc0');
+ case 'beach':return R(0,0,1,hz,'#d5e7f0')+R(0,hz,1,.14,'#9dc5d7')+R(0,hz+.14,1,1,'#f1dfc6')+L(0,hz+.14,1,hz+.14,'#fff',2)+O(.82,hz*.4,.05,'#fff',.7);
+ case 'sky':return R(0,0,1,hz,'#cfe3f1')+R(0,hz*.55,1,hz*.45,'#e6e2ee')+R(0,hz,1,1,'#d9c4ae')+O(.25,.2,.08,'#fff',.8)+O(.33,.19,.06,'#fff',.8)+O(.72,.36,.07,'#fff',.7);
+ case 'grass':return R(0,0,1,hz,'#dcebf1')+`<ellipse cx="${.3*W}" cy="${hz*H}" rx="${.5*W}" ry="${.08*H}" fill="#cfe0bd"/>`+R(0,hz,1,1,'#bdd5a3')+
+  [.05,.17,.3,.44,.58,.72,.86,.97].map((x,i)=>O(x,.9+(i%2)*.05,.045,i%3?'#f3c1c6':'#fff6f0',.95)).join('');
+ case 'sunset':return R(0,0,1,hz,'#f5c49f')+R(0,0,1,hz*.45,'#efa79a')+O(.36,hz,.09,'#fbe3b8')+R(0,hz,1,1,'#7b5c64');
+ case 'cafe':return R(0,0,1,1,'#ecdccf')+R(.08,.1,.38,.4,'#faf3ea')+L(.27,.1,.27,.5,'#e2cdbd',3)+L(.08,.3,.46,.3,'#e2cdbd',3)+L(.74,0,.74,.14,'#bfa391',1.5)+O(.74,.16,.04,'#f6d9a8')+R(0,.84,1,.16,'#c9a488');
+ case 'window':return R(0,0,1,1,'#e4d4c6')+R(0,.05,.45,.7,'#fff5e6')+L(.22,.05,.22,.75,'#e8d8c6',3)+L(0,.4,.45,.4,'#e8d8c6',3)+R(0,.75,.5,.03,'#d4bfae')+
+  P([[.45,.05],[.9,.5],[.9,.95],[.45,.75]],'rgba(255,240,220,.45)');
+ case 'food':return R(0,0,1,1,'#ecdccf')+R(.6,.08,.32,.3,'#faf3ea')+R(0,.7,1,.3,'#c9a488');
+ case 'glass':return R(0,0,1,1,'#cdb6a5')+R(.2,.28,.6,.62,'#f5e9de')+L(.22,.5,.78,.5,'#e5d3c5',2)+R(0,.12,1,.08,'#e7a9a8')+R(0,.9,1,.1,'#bba392');
+ case 'building':return R(0,0,1,1,'#dcebf3')+P([[.08,.24],[.5,.08],[.92,.24]],'#dcc1b0')+R(.12,.24,.76,.6,'#ecd8ca')+
+  [.18,.32,.62,.76].map(x=>R(x,.3,.06,.48,'#e0c8b8')).join('')+R(.43,.6,.14,.24,'#d2b7a6')+R(0,.84,1,.16,'#e3d3c4');
+ case 'landmark':return R(0,0,1,1,'#dcebf3')+R(0,.8,1,.2,'#e2d2c3')+P([[.62,.8],[.7,.16],[.76,.16],[.84,.8]],'#d9bba9')+P([[.7,.16],[.73,.06],[.76,.16]],'#cfae9b')+R(.66,.46,.14,.03,'#cfae9b');
+ case 'arch':{const g=t.g[0],x0=(g.x-g.w/2)*W,x1=(g.x+g.w/2)*W,r=g.w/2*W,yb=(g.y+g.h)*H,yc=g.y*H+r;
+  return R(0,0,1,1,'#dfeef4')+R(0,.7,1,.3,'#cfdcb9')+`<path fill-rule="evenodd" fill="#e3c6b6" d="M0 0H${W}V${H}H0Z M${x0} ${yb}V${yc}A${r} ${r} 0 0 1 ${x1} ${yc}V${yb}Z"/>`}
+ case 'tall':return R(0,0,1,1,'#d8e8f2')+P([[0,0],[.36,0],[.24,.86],[0,.86]],'#e4cbbd')+P([[1,0],[.64,0],[.76,.86],[1,.86]],'#dbbfb0')+R(0,.86,1,.14,'#eadbcf');
+ case 'mountain':return R(0,0,1,1,'#dbe9f1')+P([[0,hz],[.25,.3],[.5,hz]],'#bccdd8')+P([[.3,hz],[.62,.2],[.98,hz]],'#a9bfcc')+P([[.75,hz],[.9,.38],[1,.46],[1,hz]],'#b5c7d2')+R(0,hz,1,1,'#cfdcbf');
+ case 'stairs':return R(0,0,1,.35,'#eee3d9')+Array.from({length:10},(_,i)=>R(0,.35+i*.065,1,.066,i%2?'#e5d2c3':'#d7bfae')).join('')+L(.04,1,.26,.3,'#b79a89',3)+L(.96,1,.74,.3,'#b79a89',3);
+ case 'stairsdown':return R(0,0,1,1,'#eee3d9')+Array.from({length:11},(_,i)=>R(0,i*.07,1,.071,i%2?'#e5d2c3':'#d7bfae')).join('')+R(0,.76,1,.24,'#e9ddd2')+L(0,.05,.7,1,'#b79a89',3);
+ case 'corridor':{const a=vp.x-.13,b=vp.x+.13,u=vp.y-.2,d=vp.y+.12;return R(0,0,1,1,'#e6d6c8')+P([[0,1],[a,d],[b,d],[1,1]],'#d4bfae')+P([[0,0],[a,u],[b,u],[1,0]],'#efe4da')+
+  R(a,u,b-a,d-u,'#fff7ec')+[0,.35,.65].map(k=>L(k*a,k*u,k*a,1-k*(1-d),'#d8c6b7',1.5)+L(1-k*(1-b),k*u,1-k*(1-b),1-k*(1-d),'#d8c6b7',1.5)).join('')}
+ case 'wall':return R(0,0,1,1,'#ead9cb')+Array.from({length:11},(_,i)=>L(0,i*.08,1,i*.08,'#dcc7b7',1.5)).join('')+R(0,.88,1,.12,'#d9c6b6');
+ case 'night':return R(0,0,1,1,'#2d2942')+[[.7,.2,.09,'#f6c37a',.5],[.88,.4,.07,'#f29fb0',.45],[.62,.5,.05,'#f6c37a',.55],[.15,.15,.06,'#f29fb0',.35],[.82,.08,.05,'#fff0c8',.4],[.75,.68,.08,'#f6c37a',.3]].map(c=>O(...c)).join('')+R(0,.88,1,.12,'#25223a');
+ case 'nightcity':return R(0,0,1,1,'#2a2741')+[[.45,.3,.12],[.58,.42,.1],[.7,.22,.12],[.84,.36,.16]].map(([x,y,w])=>R(x,y,w,.88-y,'#1e1c30')+
+  [0,1,2,3].map(k=>R(x+.02+(k%2)*.05,y+.05+Math.floor(k/2)*.1,.025,.03,'#f5d38a')).join('')).join('')+O(.6,.7,.06,'#f6c37a',.35)+O(.9,.75,.05,'#f29fb0',.4)+R(0,.88,1,.12,'#3a3352');
+ case 'neon':return R(0,0,1,1,'#251f3b')+O(.15,.2,.16,'#ff8fb8',.35)+O(.85,.3,.14,'#7de0d6',.3)+O(.75,.75,.12,'#ff8fb8',.25)+O(.2,.7,.1,'#f6c37a',.3);
+ case 'plain2':return R(0,0,1,1,'#e7ddd1')+P([[0,0],[.35,0],[.8,1],[.3,1]],'rgba(255,248,236,.5)');
+ default:return R(0,0,1,1,'#f2e2d8')+O(.5,.35,.4,'#f8eee8',.8);
+ }}
+const DARK={night:1,nightcity:1,neon:1};
+function guidesSVG(t,W,H,flip,thumb){
+ const X=x=>(flip?1-x:x)*W,col=thumb?'rgba(255,255,255,.9)':'rgba(255,240,200,.95)',sw=thumb?1.5:2,da=thumb?'5 4':'10 7',fs=thumb?13:15;
+ let s='';
+ if(!thumb){s+=[1,2].map(k=>`<line x1="${W*k/3}" y1="0" x2="${W*k/3}" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-width="1"/><line x1="0" y1="${H*k/3}" x2="${W}" y2="${H*k/3}" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`).join('')}
+ const lab=(x,y,txt,anchor='middle')=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" font-weight="600" text-anchor="${anchor}" style="paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:3px">${txt}</text>`;
+ if(t.hz!=null){const y=t.hz*H;s+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#ffd36b" stroke-width="${sw+.5}" stroke-dasharray="${da}"/>`+(thumb?'':lab(8,y-6,'地平線／海平線放這','start'))}
+ (t.g||[]).forEach(g=>{
+  if(g.t=='vp'){const vx=X(g.x),vy=g.y*H;[[0,H],[W,H],[0,H*.15],[W,H*.15]].forEach(([x,y])=>s+=`<line x1="${x}" y1="${y}" x2="${vx}" y2="${vy}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${da}" opacity=".7"/>`);
+   s+=`<circle cx="${vx}" cy="${vy}" r="${thumb?4:7}" fill="none" stroke="${col}" stroke-width="${sw}"/>`+(thumb?'':lab(vx,vy-12,'路的盡頭對這裡'))}
+  if(g.t=='vline')s+=`<line x1="${X(g.x)}" y1="0" x2="${X(g.x)}" y2="${H}" stroke="${col}" stroke-width="${sw+.5}" stroke-dasharray="${da}"/>`+(thumb?'':lab(X(g.x)+8,24,'正中間','start'));
+  if(g.t=='rect'){const x0=Math.min(X(g.x),X(g.x+g.w));s+=`<rect x="${x0}" y="${g.y*H}" width="${g.w*W}" height="${g.h*H}" rx="6" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${da}"/>`+lab(x0+g.w*W/2,g.y*H+fs+6,g.label)}
+  if(g.t=='ell')s+=`<ellipse cx="${X(g.x)}" cy="${g.y*H}" rx="${g.rx*W}" ry="${g.ry*H}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${da}"/>`+lab(X(g.x),g.y*H+fs/3,g.label);
+  if(g.t=='band')s+=`<line x1="0" y1="${g.y*H}" x2="${W}" y2="${g.y*H}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${da}"/>`+(thumb?'':lab(W/2,g.y*H+fs+8,g.label));
+  if(g.t=='eye')s+=`<line x1="${W*.15}" y1="${g.y*H}" x2="${W*.85}" y2="${g.y*H}" stroke="#ffd36b" stroke-width="${sw}" stroke-dasharray="${da}"/>`+(thumb?'':lab(W/2,g.y*H-8,'眼睛放這條線'));
+  if(g.t=='arch'){const x0=(g.x-g.w/2)*W,x1=(g.x+g.w/2)*W,r=g.w/2*W,yb=(g.y+g.h)*H,yc=g.y*H+r;
+   s+=`<path d="M${x0} ${yb}V${yc}A${r} ${r} 0 0 1 ${x1} ${yc}V${yb}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${da}"/>`+(thumb?'':lab(W/2,g.y*H-8,'門框對齊這裡'))}
+ });return s}
+function polyPts(pl,W,H){return pl.map(q=>(q[0]*W).toFixed(1)+','+(q[1]*H).toFixed(1)).join(' ')}
+function thumbSVG(t){if(t.custom){const W=t.tw,H=t.th;
+ return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><image href="${t.thumb}" width="${W}" height="${H}" preserveAspectRatio="none"/><rect width="${W}" height="${H}" fill="rgba(255,248,244,.3)"/>${t.hz!=null?`<line x1="0" x2="${W}" y1="${t.hz*H}" y2="${t.hz*H}" stroke="#ffd36b" stroke-width="2" stroke-dasharray="5 4"/>`:''}${t.poly.map(pl=>`<polygon points="${polyPts(pl,W,H)}" fill="rgba(141,98,90,.35)" stroke="#fff" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>`).join('')}</svg>`}
+ const W=t.o=='p'?300:400,H=t.o=='p'?400:300,P=POSES[t.pose],
+ f=place(P,t.x*W,t.b*H,t.h*H,false),col=DARK[t.scene]?'#f5ddd5':t.scene=='sunset'?'#4a3438':'#8d625a';
+ return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><clipPath id="cp${t.id}"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#cp${t.id})">${sceneSVG(t,W,H)}${guidesSVG(t,W,H,false,true)}${figSVG(f.S,col)}</g></svg>`}
+function camHintSVG(c){const P=POSES.stand,f=place(P,15,64,58,false),py=64-c.lv*58,a=c.tilt=='up'?-28:c.tilt=='down'?28:0,rad=a*Math.PI/180;
+ const ex=34-Math.cos(rad)*16,ey=py+Math.sin(rad)*16;
+ return `<svg class="ch" viewBox="0 0 44 66" aria-hidden="true">${figSVG(f.S,'rgba(255,255,255,.55)')}<line x1="31" y1="${py}" x2="${ex}" y2="${ey}" stroke="#ffd36b" stroke-width="1.6" stroke-dasharray="2 2"/><rect x="33" y="${py-6}" width="7" height="12" rx="2" fill="#f2a7a7" stroke="#fff" stroke-width="1"/><line x1="0" y1="65" x2="44" y2="65" stroke="rgba(255,255,255,.4)"/></svg>`}
+
+/* ================= 首頁 ================= */
+let cat='all',favs=new Set(store.get('pg-fav',[]));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let mine=store.get('pg-mine',[]);if(!Array.isArray(mine))mine=[];
+function saveMine(){try{localStorage.setItem('pg-mine',JSON.stringify(mine));return true}catch(e){return false}}
+const allT=()=>[...mine,...T];
+const HEIGHTS=[[1.1,'舉高往下拍','down'],[.85,'跟她眼睛一樣高','flat'],[.7,'你的胸口高度','flat'],[.5,'蹲到她腰的高度','flat'],[.4,'蹲到她大腿高度','up'],[.25,'蹲到膝蓋高度','up'],[.1,'手機貼近地面','up']];
+const heart=on=>`<svg viewBox="0 0 24 24" fill="${on?'#d98c8c':'none'}" stroke="#d98c8c" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
+function renderChips(){$('#chips').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${k==cat}">${n}${k=='fav'?' '+favs.size:k=='mine'?' '+mine.length:''}</button>`).join('')}
+function renderGrid(){const list=allT().filter(t=>cat=='all'||(cat=='fav'?favs.has(t.id):cat=='mine'?t.custom:t.cat==cat));
+ $('#grid').innerHTML=list.length?list.map(t=>`<div class="card"><button class="th" data-open="${esc(t.id)}" aria-label="用「${esc(t.name)}」拍照">${thumbSVG(t)}</button>
+  <button class="fav" data-fav="${esc(t.id)}" aria-label="收藏" aria-pressed="${favs.has(t.id)}">${heart(favs.has(t.id))}</button>${t.custom?`<button class="edt" data-edit="${esc(t.id)}">編輯</button>`:''}
+  <button class="meta" data-open="${esc(t.id)}" style="text-align:left"><b>${esc(t.name)}</b><span class="tags"><span class="tag o">${t.o=='p'?'直拿':'橫拿'}</span>${(t.custom?['我的模板']:t.tech).map(x=>`<span class="tag">${x}</span>`).join('')}</span></button></div>`).join('')
+  :`<p class="empty">${cat=='fav'?'還沒有收藏，點範例右上角的愛心就會加進來。':cat=='mine'?'還沒有自己的模板。按上面的「建立我的模板」，選一張拍得好的照片就可以做。':'這裡還沒有範例。'}</p>`}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;renderChips();renderGrid()});
+$('#grid').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){const id=f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set('pg-fav',[...favs]);renderChips();renderGrid();return}
+ const ed=e.target.closest('[data-edit]');if(ed){openMaker(ed.dataset.edit);return}
+ const o=e.target.closest('[data-open]');if(o)openCam(allT().find(t=>t.id==o.dataset.open))});
+renderChips();renderGrid();
+
+/* ================= 相機 ================= */
+const vid=$('#vid'),box=$('#box'),fig=$('#fig'),gd=$('#guides');
+let demo=false,cur=null,stream=null,facing='environment',lensIds=null,lens='1x',mode=store.get('pg-mode','flip'),st={dx:0,dy:0,k:1,flip:false},aligned=false,detectOn=true;
+const shots=[];
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+
+const BLANK={id:'blank',name:'空白拍攝',blank:true,o:'p',scene:'plain',tips:[]};
+function openCam(t){cur=t;st={dx:0,dy:0,k:1,flip:false};aligned=false;okRun=0;
+ $('#ttl').textContent=t.name;
+ $('#tips').innerHTML=t.blank?`<div><div class="camtxt">沒有框，想怎麼拍就怎麼拍</div><ul><li>拍到喜歡的，可以做成自己的模板</li></ul></div><button class="tool" id="toMaker" style="margin-left:auto;flex:none;background:rgba(255,255,255,.18);color:#fff">做成模板</button>`:
+  camHintSVG(t.cam)+`<div><div class="camtxt">手機高度：${esc(t.cam.txt)}${t.cam.tilt=='up'?'，鏡頭微微往上':t.cam.tilt=='down'?'，鏡頭往下':''}</div><ul>${t.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ if(t.blank)$('#toMaker').onclick=()=>{closeCam();openMaker()};
+ $('#home').hidden=true;$('#cam').hidden=false;$('#rot').dataset.skip='';setMode(mode);
+ $('#modes').hidden=!!t.blank;if(t.blank){$('#flipBtn').hidden=true;$('#resetBtn').hidden=true;msg=demo?msg:'';updatePill()}
+ askMotion();
+ if(demo)layout();else if(!stream)startCam();else layout();
+ if(!demo)loadDetector();}
+function closeCam(){ $('#cam').hidden=true;$('#home').hidden=false;stopCam();updateShotsBtn()}
+$('#back').onclick=closeCam;
+
+async function startCam(dev){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){enterDemo('這個頁面打不開相機');return}stopCam();$('#err').hidden=true;$('#pill').textContent='準備相機中…';
+ const v=dev?{deviceId:{exact:dev}}:{facingMode:{ideal:facing}};
+ Object.assign(v,{width:{ideal:4032},height:{ideal:3024},aspectRatio:{ideal:4/3}});
+ try{stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false})}
+ catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:dev?{deviceId:{exact:dev}}:{facingMode:facing},audio:false})}
+  catch(e2){enterDemo(e2&&e2.name=='NotAllowedError'&&window.top==window?'相機權限被關掉了（設定 → Safari → 相機 → 允許）':'這個頁面打不開相機');return}}
+ vid.srcObject=stream;vid.classList.toggle('mir',facing=='user');
+ try{await vid.play()}catch(e){}
+ if(!lensIds)findLenses();}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function enterDemo(why){demo=true;stopCam();msg='預覽模式：'+why+'，先用插圖示範';updatePill();
+ $('#demo').removeAttribute('hidden');$('#vid').hidden=true;$('#faceBtn').hidden=true;layout()}
+function showErr(e){const el=$('#err');el.hidden=false;
+ el.innerHTML=location.protocol!='https:'&&location.hostname!='localhost'?'相機需要在 https 網址才能打開喔。':
+  (e&&e.name=='NotAllowedError')?'相機權限被關掉了。<br>請到 iPhone「設定 → Safari → 相機」改成「允許」，再回來重新整理。':'打不開相機：'+((e&&e.message)||'未知原因').replace(/[<>&]/g,'');}
+async function findLenses(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');
+ const uw=ds.find(d=>/ultra|超廣角/i.test(d.label)),wide=ds.find(d=>/^(back camera|後置相機|背面カメラ)$/i.test(d.label.trim()))||ds.find(d=>/back|後置|rear/i.test(d.label)&&!/ultra|超廣角|tele|望遠|dual|triple|雙|三/i.test(d.label));
+ lensIds=uw&&wide?{'0.5x':uw.deviceId,'1x':wide.deviceId}:{};$('#lensBtn').hidden=!(uw&&wide)||facing=='user'}catch(e){lensIds={}}}
+$('#lensBtn').onclick=()=>{lens=lens=='1x'?'0.5x':'1x';$('#lensBtn').textContent=lens;startCam(lensIds[lens])};
+$('#faceBtn').onclick=()=>{facing=facing=='user'?'environment':'user';lens='1x';$('#lensBtn').textContent='1x';$('#lensBtn').hidden=facing=='user'||!lensIds||!lensIds['1x'];startCam()};
+vid.addEventListener('loadedmetadata',layout);vid.addEventListener('resize',layout);
+addEventListener('resize',()=>setTimeout(layout,60));
+
+function layout(){if($('#cam').hidden)return;const sr=$('#stage').getBoundingClientRect();
+ const va=demo?(cur&&(cur.blank?innerWidth>innerHeight:cur.o=='l')?4/3:3/4):vid.videoWidth&&vid.videoHeight?vid.videoWidth/vid.videoHeight:(cur&&cur.o=='l'?4/3:3/4);
+ let w=sr.width-8,h=w/va;if(h>sr.height-8){h=sr.height-8;w=h*va}
+ box.style.width=w+'px';box.style.height=h+'px';
+ const d=devicePixelRatio||1;fig.width=Math.round(w*d);fig.height=Math.round(h*d);
+ gd.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ if(demo&&cur){const dm=$('#demo');dm.setAttribute('viewBox',`0 0 ${w} ${h}`);dm.setAttribute('preserveAspectRatio','none');dm.innerHTML=cur.custom?`<image href="${cur.thumb}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" opacity=".55"/>`:sceneSVG(cur,w,h)}
+ const land=innerWidth>innerHeight,rot=$('#rot');
+ if(cur&&!cur.blank&&(cur.o=='l')!=land&&!rot.dataset.skip){rot.hidden=false;
+  rot.innerHTML=`<svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="${cur.o=='l'?4:9}" y="${cur.o=='l'?9:4}" width="${cur.o=='l'?22:12}" height="${cur.o=='l'?12:22}" rx="2.5"/></svg><span>${cur.o=='l'?'這張要<b>橫著拿</b>喔！畫面沒轉的話，請關掉控制中心的「直向鎖定」。':'這張要<b>直著拿</b>喔！'}</span><button id="rotX">先不要</button>`;
+  $('#rotX').onclick=()=>{rot.dataset.skip=1;rot.hidden=true}}
+ else rot.hidden=true;
+ draw()}
+
+function geom(){const W=box.clientWidth,H=box.clientHeight,u=mode=='free'?st:{dx:0,dy:0,k:1,flip:mode=='flip'&&st.flip};
+ const flip=!!u.flip;
+ if(cur.custom){const a=cur.ar,ba=W/H;let pw,ph;if(a>ba){ph=H;pw=H*a}else{pw=W;ph=W/a}const ox=(W-pw)/2,oy=(H-ph)/2,B=cur.bb;
+  const cx0=(B.x0+B.x1)/2,cxb=flip?1-cx0:cx0,b0=B.y1;
+  const X=x=>ox+cxb*pw+u.dx*W+((flip?1-x:x)-cxb)*pw*u.k,Y=y=>oy+b0*ph+u.dy*H+(y-b0)*ph*u.k,L=cur.lm;
+  const f={custom:true,polys:cur.poly.map(pl=>pl.map(q=>[X(q[0]),Y(q[1])])),hz:cur.hz!=null?(oy+cur.hz*ph)/H:null};
+  if(L){f.cx=X(L.cx);f.top=Y(L.top);f.feet=L.bot!=null;f.bot=Y(L.bot!=null?L.bot:B.y1);f.sh=L.sw*pw*u.k}
+  else{f.cx=X(cx0);f.top=Y(B.y0);f.bot=Y(B.y1);f.feet=B.y1<.98;f.sh=0}
+  return {W,H,flip,f}}
+ const cx=((flip?1-cur.x:cur.x)+u.dx)*W;
+ return {W,H,flip,f:place(POSES[cur.pose],cx,(cur.b+u.dy)*H,cur.h*u.k*H,flip)}}
+function draw(){if(!cur||!box.clientWidth)return;const d=devicePixelRatio||1,ctx=fig.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,fig.width,fig.height);
+ if(cur.blank){gd.innerHTML=guidesSVG({g:[]},box.clientWidth,box.clientHeight,false,false);return}
+ const {W,H,flip,f}=geom();
+ gd.innerHTML=guidesSVG(f.custom?{hz:f.hz,g:[]}:cur,W,H,flip,false);
+ const paths=f.custom?f.polys.map(pl=>{const p=new Path2D();pl.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath();return p}):figPaths(f.S),o1=offc(0),o2=offc(1);
+ [o1,o2].forEach(c=>{const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(d,0,0,d,0,0)});
+ const x1=o1.getContext('2d');x1.fillStyle=aligned?'#7fd6b0':'#fff';paths.forEach(p=>x1.fill(p));
+ const x2=o2.getContext('2d');x2.strokeStyle=aligned?'#7fd6b0':'#fff';x2.lineWidth=5.6;x2.setLineDash([10,7]);x2.lineCap='round';paths.forEach(p=>x2.stroke(p));
+ x2.globalCompositeOperation='destination-out';paths.forEach(p=>x2.fill(p));x2.globalCompositeOperation='source-over';
+ ctx.globalAlpha=aligned?.24:.14;ctx.drawImage(o1,0,0);ctx.globalAlpha=1;ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=4*d;ctx.drawImage(o2,0,0);ctx.shadowBlur=0}
+const OC=[];function offc(i){const c=OC[i]||(OC[i]=document.createElement('canvas'));if(c.width!=fig.width||c.height!=fig.height){c.width=fig.width;c.height=fig.height}return c}
+
+/* 模式 */
+function setMode(m){mode=m;store.set('pg-mode',m);document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
+ $('#flipBtn').hidden=m=='fixed';$('#resetBtn').hidden=m!='free';if(m=='fixed')st.flip=false;draw()}
+$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b){setMode(b.dataset.m);toast(b.dataset.m=='fixed'?'框固定在範例的位置':b.dataset.m=='flip'?'可以按右下角的按鈕左右翻轉':'用手指拖曳移動、兩指縮放')}};
+$('#flipBtn').onclick=()=>{st.dx=-st.dx;st.flip=!st.flip;draw()};
+$('#resetBtn').onclick=()=>{st={dx:0,dy:0,k:1,flip:false};draw()};
+/* 自由模式：拖曳 + 兩指縮放 */
+const pts=new Map();let g0=null;
+box.addEventListener('pointerdown',e=>{if(mode!='free')return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);g0=snap()});
+box.addEventListener('pointermove',e=>{if(mode!='free'||!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const g=snap(),W=box.clientWidth,H=box.clientHeight;
+ if(!g0||g.n!=g0.n){g0=g;return}
+ st.dx=g0.dx+(g.mx-g0.mx)/W;st.dy=g0.dy+(g.my-g0.my)/H;if(g.n>1&&g0.dist>0)st.k=Math.min(3,Math.max(.25,g0.k*g.dist/g0.dist));
+ st.dx=Math.max(-1,Math.min(1,st.dx));st.dy=Math.max(-1,Math.min(1,st.dy));draw()});
+const up=e=>{pts.delete(e.pointerId);g0=pts.size?snap():null};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+function snap(){const a=[...pts.values()],n=a.length,mx=a.reduce((s,p)=>s+p[0],0)/n,my=a.reduce((s,p)=>s+p[1],0)/n,
+ dist=n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0;return {n,mx,my,dist,dx:st.dx,dy:st.dy,k:st.k}}
+
+/* 水平儀 */
+let motionAsked=false;
+function askMotion(){if(motionAsked)return;motionAsked=true;
+ const go=()=>addEventListener('devicemotion',onMotion);
+ if(typeof DeviceMotionEvent!='undefined'&&DeviceMotionEvent.requestPermission){DeviceMotionEvent.requestPermission().then(r=>{if(r=='granted')go()}).catch(()=>{})}else go()}
+let lvS=0,lvLast=0;
+function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||$('#cam').hidden)return;
+ const now=performance.now();if(now-lvLast<60)return;lvLast=now;
+ const el=$('#lvl'),flat=Math.abs(g.z)>8.3;if(flat){el.hidden=true;return}
+ const a=Math.atan2(g.x,g.y)*180/Math.PI,dev=a-90*Math.round(a/90);lvS=lvS*.6+dev*.4;
+ el.hidden=false;el.firstChild.style.transform=`rotate(${lvS.toFixed(1)}deg)`;el.classList.toggle('ok',Math.abs(lvS)<1.5);
+ levelWarn=Math.abs(lvS)>=2.5;if(!detector)updatePill()}
+let levelWarn=false;
+
+/* 人體偵測 */
+let detector=null,detLoading=false,lastDet=0,okRun=0,msg='';
+let mpMod=null,mpFs=null,segP=null;
+const MODEL=()=>new URL('mp/pose_landmarker_lite.task',location.href).href;
+async function mpBase(){if(!mpMod){const m=await import('./mp/vision_bundle.mjs');mpFs=await m.FilesetResolver.forVisionTasks(new URL('mp/wasm',location.href).href);mpMod=m}return mpMod}
+function getSeg(){return segP||(segP=(async()=>{try{const mp=await mpBase();
+  const o=d=>({baseOptions:{modelAssetPath:MODEL(),delegate:d},runningMode:'IMAGE',numPoses:1,outputSegmentationMasks:true});
+  try{return await mp.PoseLandmarker.createFromOptions(mpFs,o('CPU'))}catch(e){return await mp.PoseLandmarker.createFromOptions(mpFs,o('GPU'))}}
+ catch(e){console.warn(e);segP=null;return null}})())}
+function est(lm,mir){const L=lm.map(p=>({x:mir?1-p.x:p.x,y:p.y,v:p.visibility??1})),vis=i=>L[i].v>.5&&L[i].y<1&&L[i].y>0;
+ const a=L[11],b=L[12],smx=(a.x+b.x)/2,smy=(a.y+b.y)/2,n=L[0],ft=[27,28,29,30,31,32].filter(vis);
+ return {cx:smx,top:n.y-.85*(smy-n.y),bot:ft.length?Math.max(...ft.map(i=>L[i].y))+.012:null,sw:Math.abs(a.x-b.x)}}
+async function loadDetector(){if(detector||detLoading)return;detLoading=true;msg='載入人體偵測中…（第一次會久一點）';updatePill();
+ try{const mp=await mpBase(),fs=mpFs;
+  const opt=d=>({baseOptions:{modelAssetPath:new URL('mp/pose_landmarker_lite.task',location.href).href,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+  try{detector=await mp.PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){detector=await mp.PoseLandmarker.createFromOptions(fs,opt('CPU'))}
+  msg='';requestAnimationFrame(loop)}
+ catch(e){console.warn(e);msg='人體偵測載入失敗，還是可以照框拍';detectOn=false;updatePill()}}
+function loop(){requestAnimationFrame(loop);if($('#cam').hidden||!cur||cur.blank||!detectOn||!detector||vid.readyState<2)return;
+ const now=performance.now();if(now-lastDet<120)return;lastDet=now;
+ let r;try{r=detector.detectForVideo(vid,now)}catch(e){return}
+ judge(r&&r.landmarks&&r.landmarks[0])}
+function judge(lm){const {W,H,f}=geom();let m,ok=false;
+ if(!lm){m='找不到她耶，請她站進畫面裡'}
+ else{const {cx,top,bot,sw}=est(lm,facing=='user');
+  const tTop=f.top/H,tBot=f.bot/H,tCx=f.cx/W,tol=.07,expectFeet=(f.feet??true)&&tBot<.99;
+  const dx=cx-tCx;let size,dy;
+  if(expectFeet&&bot!=null){size=(bot-top)/(tBot-tTop);dy=bot-tBot}
+  else if(expectFeet){m='她的腳被切到了，退後一點';}
+  else{size=f.sh?sw*W/f.sh:1;dy=top-tTop}
+  if(!m){
+   if(size<.8)m='她太小了，往前走一步';else if(size>1.22)m='她太大了，往後退一步';
+   else if(dx<-tol)m='手機往左轉一點點';else if(dx>tol)m='手機往右轉一點點';
+   else if(dy>tol)m='鏡頭往下壓一點點';else if(dy<-tol)m='鏡頭往上抬一點點';
+   else{ok=true;m='完美！就是現在，按快門 ♡'}}}
+ okRun=ok?okRun+1:0;const a=okRun>=2;if(a!=aligned){aligned=a;draw()}msg=a?m:(ok?'快好了，不要動…':m);updatePill()}
+function updatePill(){const p=$('#pill');let t=msg;if(!t)t=cur&&cur.blank?'空白拍攝：沒有框，自由拍':detectOn?'對準框框…':'人體偵測已關閉，點這裡打開';
+ if(levelWarn&&!aligned)t='手機歪了，轉正一點 · '+t;p.textContent=t;p.classList.toggle('ok',aligned&&!levelWarn)}
+$('#pill').onclick=()=>{if(!detector||demo||(cur&&cur.blank))return;detectOn=!detectOn;if(!detectOn){aligned=false;draw();msg=''}toast(detectOn?'人體偵測打開了':'人體偵測關掉了');updatePill()};
+
+/* 拍照 */
+$('#shoot').onclick=()=>{if(demo){const fl=$('#flash');fl.style.transition='none';fl.style.opacity=.85;requestAnimationFrame(()=>{fl.style.transition='opacity .35s';fl.style.opacity=0});toast('預覽模式不能真的拍照，放到 https 網址就可以囉');return}
+ if(!stream||!vid.videoWidth){toast('相機還沒準備好');return}
+ const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;const x=c.getContext('2d');
+ if(facing=='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(vid,0,0);
+ const fl=$('#flash');fl.style.transition='none';fl.style.opacity=.85;requestAnimationFrame(()=>{fl.style.transition='opacity .35s';fl.style.opacity=0});
+ c.toBlob(b=>{if(!b)return;const s={blob:b,url:URL.createObjectURL(b),keep:true,saved:false,name:cur.name,t:Date.now()};shots.push(s);updateTray()},'image/jpeg',.93)};
+function updateTray(){const tr=$('#tray');tr.hidden=!shots.length;if(shots.length){tr.style.backgroundImage=`url(${shots[shots.length-1].url})`;tr.firstChild.textContent=shots.length}updateShotsBtn()}
+function updateShotsBtn(){const b=$('#shotsBtn');b.hidden=!shots.length;b.textContent='照片 '+shots.length}
+$('#tray').onclick=openReview;$('#shotsBtn').onclick=openReview;
+
+/* 審核 */
+function openReview(){$('#review').hidden=false;renderReview()}
+function renderReview(){$('#rvTtl').textContent=`拍好的照片（${shots.length}）`;
+ $('#rgrid').innerHTML=shots.length?shots.map((s,i)=>`<div class="shot${s.keep?'':' off'}"><img src="${s.url}" alt="第 ${i+1} 張" data-big="${i}"><button class="ck" data-ck="${i}" aria-label="選擇第 ${i+1} 張" aria-pressed="${s.keep}">✓</button>${s.saved?'<span class="sv">已存</span>':''}</div>`).join('')
+  :'<p class="empty">還沒有照片，回去拍幾張吧。</p>';
+ const n=shots.filter(s=>s.keep).length;$('#saveBtn').textContent=`存到相簿（${n}）`;$('#saveBtn').disabled=!n}
+$('#rgrid').onclick=e=>{const c=e.target.closest('[data-ck]');if(c){const s=shots[+c.dataset.ck];s.keep=!s.keep;renderReview();return}
+ const b=e.target.closest('[data-big]');if(b){bigI=+b.dataset.big;$('#bigImg').src=shots[bigI].url;$('#big').hidden=false}};
+let bigI=0;$('#bigMk').onclick=()=>{const s=shots[bigI];$('#big').hidden=true;$('#review').hidden=true;openMaker();mkLoad(s.blob)};
+$('#bigX').onclick=()=>$('#big').hidden=true;$('#big').onclick=e=>{if(e.target.id=='big')$('#big').hidden=true};
+$('#rvBack').onclick=()=>{$('#review').hidden=true;updateTray()};
+$('#delBtn').onclick=()=>{const drop=shots.filter(s=>!s.keep);if(!drop.length){toast('全部都有勾，沒有要刪的');return}
+ drop.forEach(s=>URL.revokeObjectURL(s.url));for(let i=shots.length-1;i>=0;i--)if(!shots[i].keep)shots.splice(i,1);renderReview();updateTray();toast(`刪掉 ${drop.length} 張`)};
+$('#saveBtn').onclick=async()=>{const sel=shots.filter(s=>s.keep);if(!sel.length)return;
+ const files=sel.map((s,i)=>new File([s.blob],`photo-${new Date(s.t).toISOString().slice(0,19).replace(/[-:T]/g,'')}-${i+1}.jpg`,{type:'image/jpeg'}));
+ if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});sel.forEach(s=>s.saved=true);renderReview();toast('選「儲存 '+files.length+' 張影像」就會存到相簿')}
+  catch(e){if(e.name!='AbortError')toast('沒有存成功，可以點照片放大後長按儲存')}}
+ else{files.forEach((f,i)=>{const a=document.createElement('a');a.href=sel[i].url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()});sel.forEach(s=>s.saved=true);renderReview()}};
+
+/* ================= 我的模板：製作 ================= */
+$('#blankBtn').onclick=()=>openCam(BLANK);$('#makeBtn').onclick=()=>openMaker();
+$('#mkGoBlank').onclick=()=>{$('#maker').hidden=true;openCam(BLANK)};
+$('#mkCat').innerHTML=CATS.filter(c=>!['all','fav','mine'].includes(c[0])).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')+'<option value="mine">只放在我的模板</option>';
+$('#mkH').innerHTML=HEIGHTS.map((h,i)=>`<option value="${i}">${h[1]}</option>`).join('');
+let mk=null,mkTool='paint';
+function mkStat(t){$('#mkStat').textContent=t}
+function openMaker(editId){$('#maker').hidden=false;$('#home').hidden=true;mk=null;
+ const ed=editId&&mine.find(t=>t.id==editId);$('#mkDel').hidden=!ed;$('#mkDel').textContent='刪除模板';$('#mkDel').dataset.arm='';
+ if(ed){mk={edit:ed};$('#mkTtl').textContent='編輯模板';$('#mkPick').hidden=true;$('#mkEdit').hidden=false;$('#mkActs').hidden=false;
+  $('#mkCvWrap').hidden=true;$('#mkTools').hidden=true;const th=$('#mkThumb');th.hidden=false;
+  th.src='data:image/svg+xml,'+encodeURIComponent(thumbSVG(ed).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '));
+  mkStat('人形輪廓不能改，想換輪廓請重新建立一個。');fillForm(ed);return}
+ $('#mkTtl').textContent='建立我的模板';$('#mkPick').hidden=false;$('#mkEdit').hidden=true;$('#mkActs').hidden=true;
+ $('#mkShots').innerHTML=shots.length?shots.map((s,i)=>`<button data-mk="${i}" aria-label="用第 ${i+1} 張"><img src="${s.url}" alt=""></button>`).join(''):'<p class="note" style="grid-column:1/-1;margin:0">還沒有，可以先去「空白拍攝」拍幾張。</p>'}
+function fillForm(t){$('#mkName').value=t?t.name:'我的模板 '+(mine.length+1);$('#mkCat').value=t?t.cat:'mine';
+ const hi=t?HEIGHTS.findIndex(h=>h[0]==t.cam.lv):3;$('#mkH').value=hi<0?3:hi;
+ const on=t?t.hz!=null:false;$('#mkHzOn').checked=on;$('#mkHz').disabled=!on;$('#mkHz').value=on?Math.round(t.hz*100):50;
+ [1,2,3].forEach(i=>$('#mkT'+i).value=t&&t.tips[i-1]||'')}
+$('#mkBack').onclick=()=>{$('#maker').hidden=true;$('#home').hidden=false;mk=null;renderChips();renderGrid()};
+$('#mkShots').onclick=e=>{const b=e.target.closest('[data-mk]');if(b)mkLoad(shots[+b.dataset.mk].blob)};
+$('#mkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)mkLoad(f)};
+$('#mkRepick').onclick=()=>openMaker();
+function mkLoad(blob){const url=URL.createObjectURL(blob),img=new Image();
+ img.onload=()=>{const sc=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
+  const src=document.createElement('canvas');src.width=w;src.height=h;src.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+  mk={src,mask,w,h,undo:[],lm:null};$('#mkPick').hidden=true;$('#mkEdit').hidden=false;$('#mkActs').hidden=false;
+  $('#mkCvWrap').hidden=false;$('#mkTools').hidden=false;$('#mkThumb').hidden=true;fillForm(null);mkFit();mkRender();mkAuto()};
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('這張照片打不開，換一張試試')};img.src=url}
+function mkFit(){const c=$('#mkCv'),maxW=$('#maker').clientWidth-40,maxH=innerHeight*.48;let w=maxW,h=w*mk.h/mk.w;if(h>maxH){h=maxH;w=h*mk.w/mk.h}
+ c.width=mk.w;c.height=mk.h;c.style.width=w+'px';c.style.height=h+'px'}
+addEventListener('resize',()=>{if(mk&&mk.src&&!$('#maker').hidden){mkFit();mkRender()}});
+async function mkAuto(){if(!mk||!mk.src)return;mkStat('正在找人…（第一次要下載偵測模型，請等一下）');const my=mk;
+ const seg=await getSeg();if(my!=mk)return;
+ if(!seg){mkStat('自動偵測沒辦法用，請用「塗抹補上」把她畫出來');return}
+ let r;try{r=seg.detect(mk.src)}catch(e){console.warn(e);mkStat('偵測失敗，請用「塗抹補上」把她畫出來');return}
+ mkPush();const mx=mk.mask.getContext('2d');mx.clearRect(0,0,mk.w,mk.h);
+ const m=r.segmentationMasks&&r.segmentationMasks[0];let found=false;
+ if(m){const a=m.getAsFloat32Array(),mw=m.width,mh=m.height,id=new ImageData(mw,mh);
+  for(let i=0;i<a.length;i++){if(a[i]>.5){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=id.data[i*4+3]=255;found=true}}
+  const t=document.createElement('canvas');t.width=mw;t.height=mh;t.getContext('2d').putImageData(id,0,0);mx.drawImage(t,0,0,mk.w,mk.h);m.close()}
+ if(r.segmentationMasks)r.segmentationMasks.forEach(x=>{try{x.close()}catch(e){}});
+ mk.lm=r.landmarks&&r.landmarks[0]?est(r.landmarks[0],false):null;
+ if(found)mkClean();mkRender();
+ mkStat(found?'找到了！框不準的地方用「塗抹補上」或「擦掉」修一下。':'沒找到人，請用「塗抹補上」把她畫出來。')}
+function mkClean(){const x=mk.mask.getContext('2d'),id=x.getImageData(0,0,mk.w,mk.h),w=mk.w,h=mk.h,bin=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++)bin[i]=id.data[i*4+3]>127;const {lab,areas}=label(bin,w,h),big=Math.max(0,...areas);
+ for(let i=0;i<w*h;i++){const k=lab[i];if(k&&areas[k]<Math.max(40,big*.12)){id.data[i*4+3]=0}}x.putImageData(id,0,0)}
+function mkPush(){if(!mk)return;mk.undo.push(mk.mask.getContext('2d').getImageData(0,0,mk.w,mk.h));if(mk.undo.length>12)mk.undo.shift()}
+$('#mkUndo').onclick=()=>{if(!mk||!mk.undo||!mk.undo.length){toast('沒有可以復原的了');return}mk.mask.getContext('2d').putImageData(mk.undo.pop(),0,0);mkRender()};
+$('#mkAuto').onclick=mkAuto;
+$('#mkTools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;mkTool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+/* 塗抹 */
+let mkLast=null,mkRaf=0;const mkCv=$('#mkCv');
+function mkPt(e){const r=mkCv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*mk.w,(e.clientY-r.top)/r.height*mk.h,r.width]}
+mkCv.addEventListener('pointerdown',e=>{if(!mk||!mk.src)return;mkCv.setPointerCapture(e.pointerId);mkPush();mkLast=mkPt(e);mkPaint(mkLast,mkLast)});
+mkCv.addEventListener('pointermove',e=>{if(!mkLast)return;const p=mkPt(e);mkPaint(mkLast,p);mkLast=p});
+const mkUp=()=>{if(mkLast){mkLast=null;mkRender()}};mkCv.addEventListener('pointerup',mkUp);mkCv.addEventListener('pointercancel',mkUp);
+function mkPaint(a,b){const x=mk.mask.getContext('2d');x.globalCompositeOperation=mkTool=='erase'?'destination-out':'source-over';
+ x.strokeStyle='#fff';x.lineCap='round';x.lineJoin='round';x.lineWidth=+$('#mkSize').value*mk.w/b[2];x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0]+.01,b[1]);x.stroke();
+ x.globalCompositeOperation='source-over';if(!mkRaf)mkRaf=requestAnimationFrame(()=>{mkRaf=0;mkRender(true)})}
+/* 畫面 */
+let mkTint=null;
+function mkRender(fast){if(!mk||!mk.src)return;const c=mkCv,x=c.getContext('2d');x.clearRect(0,0,mk.w,mk.h);x.drawImage(mk.src,0,0);
+ const t=mkTint||(mkTint=document.createElement('canvas'));t.width=mk.w;t.height=mk.h;const tx=t.getContext('2d');
+ tx.fillStyle='#ff7aa0';tx.fillRect(0,0,mk.w,mk.h);tx.globalCompositeOperation='destination-in';tx.drawImage(mk.mask,0,0);tx.globalCompositeOperation='source-over';
+ x.globalAlpha=.42;x.drawImage(t,0,0);x.globalAlpha=1;
+ if(!fast){const tr=traceMask(mk.mask);mk.tr=tr;x.save();x.strokeStyle='#fff';x.lineWidth=Math.max(2,mk.w/200);x.setLineDash([mk.w/60,mk.w/90]);x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=3;
+  tr.polys.forEach(pl=>{x.beginPath();pl.forEach((q,i)=>i?x.lineTo(q[0]*mk.w,q[1]*mk.h):x.moveTo(q[0]*mk.w,q[1]*mk.h));x.closePath();x.stroke()});x.restore()}
+ if($('#mkHzOn').checked){const y=$('#mkHz').value/100*mk.h;x.save();x.strokeStyle='#ffd36b';x.lineWidth=Math.max(2,mk.w/180);x.setLineDash([mk.w/50,mk.w/80]);x.beginPath();x.moveTo(0,y);x.lineTo(mk.w,y);x.stroke();x.restore()}}
+$('#mkHzOn').onchange=()=>{$('#mkHz').disabled=!$('#mkHzOn').checked;mkRender()};$('#mkHz').oninput=()=>mkRender();
+/* 輪廓追蹤 */
+function label(bin,w,h){const lab=new Int32Array(w*h),areas=[0],q=new Int32Array(w*h);let n=0;
+ for(let s=0;s<w*h;s++){if(!bin[s]||lab[s])continue;n++;let a=0,qh=0,qt=0;q[qt++]=s;lab[s]=n;
+  while(qh<qt){const i=q[qh++],x=i%w,y=(i-x)/w;a++;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(bin[j]&&!lab[j]){lab[j]=n;q[qt++]=j}}}
+  areas.push(a)}return {lab,areas}}
+const D8=[[-1,0],[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1]];
+function moore(lab,w,h,k,sx,sy){const ins=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&lab[y*w+x]==k;let px=sx,py=sy,bd=0,d0=-1;const out=[[sx,sy]];
+ for(let g=0;g<w*h*4;g++){let d=-1;for(let i=1;i<=8;i++){const dd=(bd+i)%8;if(ins(px+D8[dd][0],py+D8[dd][1])){d=dd;break}}
+  if(d<0)break;if(px==sx&&py==sy){if(d0<0)d0=d;else if(d==d0)break}
+  const qx=px+D8[d][0],qy=py+D8[d][1],pd=(d+7)%8,bx=px+D8[pd][0]-qx,by=py+D8[pd][1]-qy;
+  bd=D8.findIndex(v=>v[0]==bx&&v[1]==by);px=qx;py=qy;if(!(px==sx&&py==sy))out.push([px,py])}return out}
+function rdp(p,eps){if(p.length<4)return p;const keep=new Uint8Array(p.length);keep[0]=keep[p.length-1]=1;const stk=[[0,p.length-1]];
+ while(stk.length){const [a,b]=stk.pop(),[ax,ay]=p[a],[bx,by]=p[b],L=Math.hypot(bx-ax,by-ay)||1;let mi=-1,md=0;
+  for(let i=a+1;i<b;i++){const d=Math.abs((bx-ax)*(ay-p[i][1])-(ax-p[i][0])*(by-ay))/L;if(d>md){md=d;mi=i}}
+  if(md>eps){keep[mi]=1;stk.push([a,mi],[mi,b])}}return p.filter((_,i)=>keep[i])}
+function chaikin(p){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}return o}
+let trC=null;
+function traceMask(mask){const sc=Math.min(1,220/Math.max(mask.width,mask.height)),w=Math.max(2,Math.round(mask.width*sc)),h=Math.max(2,Math.round(mask.height*sc));
+ const c=trC||(trC=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(mask,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data,bin=new Uint8Array(w*h);for(let i=0;i<w*h;i++)bin[i]=d[i*4+3]>127;
+ const {lab,areas}=label(bin,w,h),seen=new Set(),polys=[];let x0=1,y0=1,x1=0,y1=0;
+ for(let i=0;i<w*h;i++){const k=lab[i];if(!k||seen.has(k))continue;seen.add(k);if(areas[k]<12)continue;
+  let pl=moore(lab,w,h,k,i%w,Math.floor(i/w));if(pl.length<3)continue;
+  pl=chaikin(chaikin(rdp(pl.map(q=>[q[0]+.5,q[1]+.5]),.8))).map(q=>[+(q[0]/w).toFixed(4),+(q[1]/h).toFixed(4)]);
+  pl.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});polys.push(pl)}
+ return {polys,bb:{x0,y0,x1,y1}}}
+/* 存檔 */
+$('#mkForm').onsubmit=e=>{e.preventDefault();$('#mkSave').click()};
+$('#mkSave').onclick=()=>{if(!mk)return;const name=$('#mkName').value.trim()||'我的模板',hi=HEIGHTS[+$('#mkH').value]||HEIGHTS[3];
+ const info={name,cat:$('#mkCat').value,cam:{lv:hi[0],txt:hi[1],tilt:hi[2]},hz:$('#mkHzOn').checked?+$('#mkHz').value/100:null,
+  tips:[1,2,3].map(i=>$('#mkT'+i).value.trim()).filter(Boolean)};
+ if(!info.tips.length)info.tips=['讓她站進虛線框裡'];
+ if(mk.edit){const old=Object.assign({},mk.edit);Object.assign(mk.edit,info);if(!saveMine()){Object.assign(mk.edit,old);toast('存不進去，手機空間可能不夠');return}
+  toast('改好了');$('#mkBack').click();return}
+ const tr=traceMask(mk.mask);if(!tr.polys.length){toast('還沒有人形，請先用「塗抹補上」畫出來');return}
+ const tw=Math.min(300,mk.w),th=Math.round(tw*mk.h/mk.w),tc=document.createElement('canvas');tc.width=tw;tc.height=th;tc.getContext('2d').drawImage(mk.src,0,0,tw,th);
+ const t=Object.assign({id:'u'+Date.now(),custom:true,o:mk.w>mk.h?'l':'p',ar:mk.w/mk.h,poly:tr.polys,bb:tr.bb,lm:mk.lm,thumb:tc.toDataURL('image/jpeg',.72),tw,th},info);
+ mine.unshift(t);if(!saveMine()){mine.shift();toast('存不進去，手機空間可能不夠');return}
+ toast('存好了！在「我的模板」裡');cat='mine';$('#mkBack').click()};
+$('#mkDel').onclick=()=>{const b=$('#mkDel');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='再按一次就刪除';return}
+ mine=mine.filter(t=>t!==mk.edit);favs.delete(mk.edit.id);store.set('pg-fav',[...favs]);saveMine();toast('刪掉了');$('#mkBack').click()};
+
+addEventListener('beforeunload',e=>{if(shots.some(s=>!s.saved)){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>
